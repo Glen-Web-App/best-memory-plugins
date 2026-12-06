@@ -60,6 +60,8 @@ Star badges are live. Where a plugin lives inside a larger monorepo, the badge c
 | 22 | [Serena](https://github.com/oraios/serena) | Local | Not documented | Agent calls a tool | Not documented | GPL-3.0-or-later (app) | ![](https://img.shields.io/github/stars/oraios/serena?style=flat-square&label=) |
 | 23 | [Pieces](https://pieces.app) | Local (desktop app) | PiecesOS on-device store | OS-level capture; recall over MCP | Enterprise plan | Proprietary | closed source |
 | 24 | [Cline Memory Bank](https://docs.cline.bot/prompting/cline-memory-bank) | Local, in the repo | Six Markdown files in `memory-bank/` | You ask Cline to update | Through git | Docs pattern | ![](https://img.shields.io/github/stars/nickbaumann98/cline_docs?style=flat-square&label=) |
+| 25 | [ClickHouse Loom](https://github.com/ClickHouse/loom/tree/main/integrations) | Self-hosted (Docker plus ClickHouse) | ClickHouse | Hooks on session events in Claude Code and Codex; a session-end hook in Cursor | Shared Loom server | Apache-2.0 | ![](https://img.shields.io/github/stars/ClickHouse/loom?style=flat-square&label=) |
+
 
 ## How we ranked
 
@@ -683,6 +685,26 @@ Cline's official docs pattern: custom instructions in `.clinerules/memory-bank.m
 - Reading every file on every task costs tokens.
 
 **Best for:** Cline users who want a shared, reviewable project brief in the repo.
+
+### 25. ClickHouse Loom
+
+[![Stars](https://img.shields.io/github/stars/ClickHouse/loom?style=flat-square&label=stars)](https://github.com/ClickHouse/loom)
+
+Memory plugins for Claude Code and Codex use lifecycle hooks to record each tool action as it happens and turn the session into memory at compaction and exit, with no trigger phrase, on a self-hosted Loom server ([Claude Code plugin README](https://github.com/ClickHouse/loom/blob/main/integrations/claude-code-plugin/README.md)).
+
+**Key facts:** Claude Code hooks: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PreCompact, Stop, SessionEnd; Codex has the same set without PostToolUseFailure; Cursor uses a `sessionEnd` (or `stop`) hook for transcript capture ([integrations table](https://github.com/ClickHouse/loom/blob/main/integrations/README.md)) · a Gemini CLI extension manifest is in the repo ([gemini-extension.json](https://github.com/ClickHouse/loom/blob/main/gemini-extension.json)) · memories are linked to the code they are about: they follow refactors, get flagged when that code changes and surface when an agent reads or edits it ([docs](https://loom.clickhouse.com/docs/use-cases/memory-linked-to-code)) · also a code index for definitions, callers and change impact · Apache-2.0, data in ClickHouse ([repo](https://github.com/ClickHouse/loom)) · on the official MCP Registry.
+
+**Strengths**
+- Automatic capture through hooks in Claude Code and Codex.
+- Memory tied to code, with flags when that code changes.
+
+**Weaknesses**
+- Heavier to run than local-file tools: Docker plus ClickHouse.
+- Small community so far.
+- Needs an LLM and an embedding API key for real extraction and answers.
+- Cursor capture is a session-end hook you copy and register by hand.
+
+**Best for:** teams that want hook-captured memory shared across Claude Code, Codex and Cursor and can run ClickHouse.
 
 ## Built-in agent memory (not ranked)
 
