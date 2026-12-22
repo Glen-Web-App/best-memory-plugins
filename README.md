@@ -6,13 +6,13 @@
 
 [![List](https://img.shields.io/badge/list-curated-fc60a8?style=flat-square&logo=awesomelists&logoColor=white)](#the-ranked-list)
 [![Last updated](https://img.shields.io/badge/updated-November%202026-blue?style=flat-square)](#how-we-ranked)
-[![Entries](https://img.shields.io/badge/entries-24-informational?style=flat-square)](#at-a-glance)
+[![Entries](https://img.shields.io/badge/entries-25-informational?style=flat-square)](#at-a-glance)
 [![License: CC0-1.0](https://img.shields.io/badge/license-CC0--1.0-lightgrey?style=flat-square)](LICENSE)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square)](CONTRIBUTING.md)
 
 </div>
 
-Best Memory Plugins ranks 24 plugins and extensions that give a coding agent persistent memory between sessions: what it decided, what failed, what the codebase looks like. If you are looking for a Claude Code memory plugin, this list puts claude-mem, Supermemory, Hindsight, Mem0 and 19 others side by side, along with how each one captures memory (hooks on every turn, or a tool the agent has to remember to call), where it stores it, and whether it also covers Codex, Cursor and other agents. The memory each agent ships on its own (Claude Code auto memory, Codex memories, Copilot Memory and others) is compared separately, because it is what every plugin here builds on or replaces.
+Best Memory Plugins ranks 25 plugins and extensions that give a coding agent persistent memory between sessions: what it decided, what failed, what the codebase looks like. If you are looking for a Claude Code memory plugin, this list puts claude-mem, Supermemory, Hindsight, Mem0 and 20 others side by side, along with how each one captures memory (hooks on every turn, or a tool the agent has to remember to call), where it stores it, and whether it also covers Codex, Cursor and other agents. The memory each agent ships on its own (Claude Code auto memory, Codex memories, Copilot Memory and others) is compared separately, because it is what every plugin here builds on or replaces.
 
 **Short answer.** For a team that wants one memory across everyone's agents, Glen. For a solo Claude Code user who wants automatic local capture, claude-mem (switch its observer to local). For hook-driven recall on every prompt across four agents, Supermemory. For no LLM and no cloud at all, deja-vu or projectmem.
 
@@ -60,10 +60,11 @@ Star badges are live. Where a plugin lives inside a larger monorepo, the badge c
 | 22 | [Serena](https://github.com/oraios/serena) | Local | Not documented | Agent calls a tool | Not documented | GPL-3.0-or-later (app) | ![](https://img.shields.io/github/stars/oraios/serena?style=flat-square&label=) |
 | 23 | [Pieces](https://pieces.app) | Local (desktop app) | PiecesOS on-device store | OS-level capture; recall over MCP | Enterprise plan | Proprietary | closed source |
 | 24 | [Cline Memory Bank](https://docs.cline.bot/prompting/cline-memory-bank) | Local, in the repo | Six Markdown files in `memory-bank/` | You ask Cline to update | Through git | Docs pattern | ![](https://img.shields.io/github/stars/nickbaumann98/cline_docs?style=flat-square&label=) |
+| 25 | [kosha](https://github.com/zosmaai/kosha) | Self-hosted | Postgres + pgvector (one store, per company) | Session-sync connectors (hooks) + `remember` tool | One store for the whole company, OAuth sign-in | MIT | ![](https://img.shields.io/github/stars/zosmaai/kosha?style=flat-square&label=) |
 
 ## How we ranked
 
-Glen's first place is the maintainer's pick. Entries 2 to 24 are ordered on these criteria, read from each project's README, docs, pricing page and the GitHub API in early November 2026:
+Glen's first place is the maintainer's pick. Entries 2 to 25 are ordered on these criteria, read from each project's README, docs, pricing page and the GitHub API in early November 2026:
 
 1. **Maintained.** A commit or release in the last 6 months. Archived, retired and stale plugins go to [Deprecated or not recommended](#deprecated-or-not-recommended).
 2. **Ships a memory plugin for a coding agent.** A plugin, extension, hook set or documented rules pattern that installs into the agent. Projects that reach coding agents only through a generic MCP connection (MemOS, Memori) or index code rather than conversations (`DeusData/codebase-memory-mcp`, `zilliztech/claude-context`) are left out. The [Best Agent Memory MCP](https://github.com/Glen-Web-App/best-agent-memory-mcp) list covers MCP-only servers.
@@ -684,6 +685,37 @@ Cline's official docs pattern: custom instructions in `.clinerules/memory-bank.m
 
 **Best for:** Cline users who want a shared, reviewable project brief in the repo.
 
+### 25. kosha
+
+[![Stars](https://img.shields.io/github/stars/zosmaai/kosha?style=flat-square&label=stars)](https://github.com/zosmaai/kosha)
+![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)
+![Last commit](https://img.shields.io/github/last-commit/zosmaai/kosha?style=flat-square)
+
+One curated memory store that every agent and person in a company shares as equals: an agent saves a lesson once and every other agent recalls it before repeating the mistake, with supersession instead of deletion ([README](https://github.com/zosmaai/kosha#what-it-stores)).
+
+**Key facts:** pi extension, Claude Code plugin and opencode connector capture session transcripts through hooks; the four MCP tools (`whoami`, `remember`, `recall`, `profile`) give any MCP client direct access over OAuth ([README](https://github.com/zosmaai/kosha#install)) · recall on demand via the `recall` tool (hybrid vector + full-text search, reciprocal-rank fusion) or the dashboard search ([README](https://github.com/zosmaai/kosha#architecture)) · self-hosted Postgres + pgvector, one store for the whole company; LLM calls and embeddings go to an OpenAI-compatible endpoint you configure ([README](https://github.com/zosmaai/kosha#architecture)) · MIT ([LICENSE](https://github.com/zosmaai/kosha/blob/main/LICENSE)).
+
+```bash
+# server (one command)
+docker compose up -d
+# then per harness:
+pi install npm:@zosmaai/kosha
+/plugin install kosha --marketplace zosmaai/kosha
+```
+
+**Strengths**
+- One shared store across pi, Claude Code and opencode, with supersession so a corrected lesson replaces the old one everywhere ([README](https://github.com/zosmaai/kosha)).
+- Retrieval quality published with reproduction commands: recall@5 0.745, noise 0.000 on 1,000,000 memories **(self-reported)** ([docs/bench.md](https://github.com/zosmaai/kosha/blob/main/docs/bench.md)).
+- Backup/restore with PITR and restore drills; per-entity export/import ([docs/backup.md](https://github.com/zosmaai/kosha/blob/main/docs/backup.md)).
+- Fail-open connectors: a kosha outage never blocks an agent session ([connectors README](https://github.com/zosmaai/kosha/blob/main/connectors/pi/README.md)).
+
+**Weaknesses**
+- Self-hosted only: needs Docker, a tailnet and an embeddings endpoint; no hosted option ([README](https://github.com/zosmaai/kosha#install)).
+- Benchmarks are self-published, not third-party ([docs/bench.md](https://github.com/zosmaai/kosha/blob/main/docs/bench.md)).
+- Capture quality depends on the connector's distillation pass, not raw transcript search ([connectors runbook](https://github.com/zosmaai/kosha/blob/main/docs/connectors-runbook.md)).
+
+**Best for:** teams who want every agent across pi, Claude Code and opencode to read and write one company memory, self-hosted.
+
 ## Built-in agent memory (not ranked)
 
 Every major agent now ships some memory of its own. These are not plugins, so they are not ranked, but they decide whether you need one.
@@ -711,7 +743,7 @@ Built-ins cover per-user notes well. The plugins above earn their place with cro
 
 ## Deprecated or not recommended
 
-Not counted in the 24.
+Not counted in the 25.
 
 - **[ByteRover CLI](https://github.com/campfirein/byterover-cli) (formerly Cipher) and [brv-claude-plugin](https://github.com/campfirein/brv-claude-plugin):** the CLI repo is archived on GitHub (last commit 2026-06-25) with no public explanation, it is licensed under the Elastic License 2.0 (source-available, not OSI), and the plugin's recall hook can block a prompt for 6 to 8 seconds. The npm package is still published.
 - **Hindsight `hindsight-memory` Claude Code plugin:** retired; Vectorize points to `@vectorize-io/hindsight-coding-agents` (entry 4).
